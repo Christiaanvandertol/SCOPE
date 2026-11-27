@@ -8,7 +8,7 @@
 1,verify
 1,saveCSV
 0,mSCOPE
-0,simulation
+1,simulation
 0,calc_directional
 0,calc_vert_profiles
 2,soil_heat_method

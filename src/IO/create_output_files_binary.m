@@ -1,6 +1,6 @@
 function [Output_dir, f, fnames] = create_output_files_binary(parameter_file, F, path_of_code,input_path,spectral,options)
 %% Create Output dir
-string          = clock;
+string          = clock; %#ok<CLOCK>
 simulation_name = char(F(1).FileName);
 outdir_name     = sprintf('%s_%4.0f-%02.0f-%02.0f-%02.0f%02.0f', simulation_name, string(1:5));
 Output_dir = [fullfile('output', outdir_name) filesep];

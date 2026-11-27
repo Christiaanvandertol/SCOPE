@@ -1,4 +1,4 @@
-function bin_to_csv(fnames, V, vmax, n_col, ns)
+function bin_to_csv(fnames, V, vmax, n_col, ns,options)
 
 %% pars
 if sum(vmax>1)
@@ -66,19 +66,13 @@ if isfield(fnames, 'fluor_file')
     write_output({'fluorescence_spectrum 640:1:850 nm emission by all leaves'}, {'W m-2 um-1'}, ...
         fnames.fRCL_file, n_col.fhemis, ns, true)
 
-    write_output({'upwelling radiance including fluorescence'}, {'W m-2 um-1 sr-1'}, ...
-        fnames.Lo2_file, n_col.Lo2, ns, true)
-
-    write_output({'apparent reflectance'}, {''}, ...
-        fnames.rapp_file, n_col.rapp, ns, true)
-
 end
 
 %% reflectance
-if isfield(fnames, 'r_file')
-    write_output({'reflectance'}, {'pi*upwelling radiance/irradiance'}, ...
-        fnames.r_file, n_col.r, ns, true)
+write_output({'reflectance'}, {'pi*upwelling radiance/irradiance'}, ...
+    fnames.r_file, n_col.r, ns, true)
 
+if options.save_spectral
     write_output({'rsd'}, {'directional-hemispherical reflectance factor'}, ...
         fnames.rsd_file, n_col.rsd, ns, true)
 
@@ -103,6 +97,15 @@ if isfield(fnames, 'r_file')
 
     write_output({'diffuse solar irradiance'}, {'W m-2 um-1'}, ...
         fnames.Esky_file, n_col.Esky, ns, true)
+	
+	if options.calc_fluor	
+		write_output({'upwelling radiance including fluorescence'}, {'W m-2 um-1 sr-1'}, ...
+        fnames.Lo2_file, n_col.Lo2, ns, true)
+
+		write_output({'apparent reflectance'}, {''}, ...
+        fnames.rapp_file, n_col.rapp, ns, true)
+	end
+		
 end
 
 %% resistances

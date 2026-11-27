@@ -120,7 +120,7 @@ while ~feof(fid)
     line    = fgetl(fid);
     y       = textscan(line,'%s', 'Delimiter', ',', 'TreatAsEmpty',  ' ');
     varnames(k)  = y{1}(1); %#ok<SAGROW>
-    X(k).Val   = str2double(y{:});
+    X(k).Val   = str2double(y{:}); %#ok<SAGROW>
     k       = k+1;
 end
 fclose(fid);
@@ -186,9 +186,10 @@ canopy.litab    = [ 5:10:75 81:2:89 ]';   % a column, never change the angles un
 canopy.lazitab  = ( 5:10:355 );           % a row
 soilemp.SMC     = 25;        % empirical parameter (fixed) for BSM
 soilemp.film    = 0.015;     % empirical parameter (fixed) for BMS
+canopy.Cv       = 1;         % parameter for clumping (crown cover fraction). Clumping does not work yet, this is work in progress. 
 LIDF_file = F(8).FileName;
 if  ~isempty(LIDF_file)
-    canopy.lidf     = dlmread([path_input,'leafangles/',LIDF_file],'',3,0);
+    canopy.lidf     = dlmread([path_input,'leafangles/',LIDF_file],'',3,0); %#ok<DLMRD>
 end
 
 %% 10. Define spectral regions
@@ -274,7 +275,7 @@ for k = 1:telmax
         fprintf('of %i \n', telmax);
     else
         calculate = ~isnan(meteo.p*meteo.Ta*meteo.ea*meteo.u.*meteo.Rin.*meteo.Rli);
-        fprintf('time = %s: %i / %i\n', datestr(xyt.t(k)), k, telmax)
+        fprintf('time = %s: %i / %i\n', datestr(xyt.t(k)), k, telmax) %#ok<DATST>
         if isnan(meteo.p*meteo.Ta*meteo.ea*meteo.u.*meteo.Rin.*meteo.Rli)
             [canopy, fluxes, rad, resistance, iter] = fill_output_with_nans(canopy, spectral);
             warning('run is invalid: there is NaN somewhere in meteo input [p, Ta, ea, u, Rin, Rli]')
@@ -355,6 +356,7 @@ for k = 1:telmax
 
         %% fluorescence radiative transfer model
         if options.calc_fluor
+%            leafopt = fluspect_mSCOPE(mly,spectral,leafbio,optipar, nl);
             [rad]           = RTMf(constants,spectral,rad,soil,leafopt,canopy,gap,angles,bcu.eta,bch.eta);
         end
 
@@ -432,6 +434,7 @@ for k = 1:telmax
         if options.calc_fluor
             ep              = constants.A*ephoton(spectral.wlF'*1E-9,constants);
             rad.PoutFrc     = leafbio.fqe*aPAR_Cab_eta;
+            %rad.EoutFrc_    = 1E-3*ep.*(rad.PoutFrc*optipar.phi(spectral.IwlF)); %1E-6: umol2mol, 1E3: nm-1 to um-1
             rad.EoutFrc_    = 1E-3*ep.*(rad.PoutFrc*optipar.phi(spectral.IwlF)); %1E-6: umol2mol, 1E3: nm-1 to um-1
             rad.EoutFrc     = 1E-3*Sint(rad.EoutFrc_,spectral.wlF);
             sigmaF          = pi*rad.LoF_./rad.EoutFrc_;
@@ -466,7 +469,7 @@ end
 toc
 fclose('all');
 if options.saveCSV
-    bin_to_csv(fnames, V, vmax, n_col, telmax)
+    bin_to_csv(fnames, V, vmax, n_col, telmax,options)
 end
 
 

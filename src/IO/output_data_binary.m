@@ -42,6 +42,9 @@ fwrite(f.rad_file,rad_out,'double');
 if options.calc_fluor
     fluor_out = [rad.F685  rad.wl685 rad.F740 rad.wl740 rad.F684 rad.F761 ...
         rad.LoutF rad.EoutF rad.EoutFrc];
+   if isfield(rad, 'PoutFrc1')
+        fluor_out = [fluor_out rad.PoutFrc1./(rad.PoutFrc2 + rad.PoutFrc1)];
+   end
     n_col.fluor = length(fluor_out);
     fwrite(f.fluor_file,fluor_out,'double');
 
@@ -67,7 +70,6 @@ if options.calc_fluor
 
     n_col.rapp = length(rad.reflapp);
     fwrite(f.rapp_file, rad.reflapp,'double');
-
 
 end
 
