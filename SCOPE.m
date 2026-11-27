@@ -186,11 +186,20 @@ canopy.litab    = [ 5:10:75 81:2:89 ]';   % a column, never change the angles un
 canopy.lazitab  = ( 5:10:355 );           % a row
 soilemp.SMC     = 25;        % empirical parameter (fixed) for BSM
 soilemp.film    = 0.015;     % empirical parameter (fixed) for BMS
-canopy.Cv       = 1;         % parameter for clumping (crown cover fraction). Clumping does not work yet, this is work in progress. 
+
 LIDF_file = F(8).FileName;
 if  ~isempty(LIDF_file)
     canopy.lidf     = dlmread([path_input,'leafangles/',LIDF_file],'',3,0); %#ok<DLMRD>
 end
+
+% the following is temporal. It forces the cover fraction Cv to be unity
+% irrespective of the input value. This is because the clumping modelling
+% does not work yet, it is work in progress.
+if any(V(69).Val ~=1)
+    fprintf('\n At this moment, SCOPE only works with Cv = 1. Setting Cv to 1 \r');
+    V(69).Val = V(69).Val*0+1;
+end
+
 
 %% 10. Define spectral regions
 [spectral] = define_bands;
