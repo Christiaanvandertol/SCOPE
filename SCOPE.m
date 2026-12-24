@@ -233,12 +233,16 @@ leafbio.TDP = define_temp_response_biochem; % temperature response C3 and C4 acc
 %% variables
 nvars = length(V);
 vmax = cellfun(@length, {V.Val})';
-vmax(27,1) = 1; % these are Tparam and LIDFb
 vi      = ones(nvars,1);
 switch options.simulation
     case 0, telmax = max(vmax);  [xyt.t,xyt.year]= deal(zeros(telmax,1));
     case 1, telmax = size(xyt.t,1);
-    case 2, telmax  = prod(double(vmax)); [xyt.t,xyt.year]= deal(zeros(telmax,1));
+    case 2
+        % LIDFa (26) and LIDFb (27) are used as pairs if both vary, not as separate dimensions
+        vmax_lut = vmax;
+        lidf_pairs = vmax(26) > 1 && vmax(27) > 1;
+        if lidf_pairs, vmax_lut(27) = 1; end
+        telmax  = prod(double(vmax_lut)); [xyt.t,xyt.year]= deal(zeros(telmax,1));
 end
 % [rad,thermal,fluxes] = initialize_output_structures(spectral);
 
@@ -473,7 +477,10 @@ for k = 1:telmax
     n_col = output_data_binary(f, k, xyt, rad, canopy, V, vi, vmax, options, fluxes, meteo, iter,resistance);
 
     %% update input
-    if options.simulation==2 && telmax>1, vi  = count_k(nvars,vi,vmax,1); end    
+    if options.simulation==2 && telmax>1
+        vi  = count_k(nvars,vi,vmax_lut,1);
+        if lidf_pairs, vi(27) = vi(26); end
+    end
 end
 toc
 fclose('all');
